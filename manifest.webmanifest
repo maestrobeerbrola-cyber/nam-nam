@@ -1,0 +1,28 @@
+{
+  "name": "Ñam Ñam · Mi recetario",
+  "short_name": "Ñam Ñam",
+  "description": "Tu recetario personal: recetas con foto, raciones que se recalculan y modo cocinar paso a paso.",
+  "lang": "es",
+  "id": "/nam-nam/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fffaf3",
+  "theme_color": "#c8382a",
+  "categories": ["food", "lifestyle"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "share_target": {
+    "action": "./",
+    "method": "GET",
+    "params": { "title": "title", "text": "text", "url": "url" }
+  },
+  "shortcuts": [
+    { "name": "Nueva receta", "short_name": "Nueva", "url": "./#nueva", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Receta desde un enlace", "short_name": "Enlace", "url": "./#enlace", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
