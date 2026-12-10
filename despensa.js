@@ -72,8 +72,13 @@ async function offLookup(code){const c=new AbortController();const t=setTimeout(
     const cats=(p.categories_tags||[]).join(' ');const ubi=/frozen|congelad/.test(cats)?'congelador':/dairies|lacteos|yogurt|cheese|meats|fishes|fresh|refrigerat|eggs/.test(cats)?'nevera':'';
     return {texto:one(p.product_name_es||p.product_name||p.generic_name_es||''),marca:one((p.brands||'').split(',')[0]),cant:one(p.quantity||''),foto:p.image_front_small_url||p.image_front_url||'',ubicacion:ubi}}
   catch(e){return null}finally{clearTimeout(t)}}
+/* Si la consulta directa falla (red o permisos del navegador), lee la página del producto con el lector de enlaces */
+async function offPage(code){if(!lectorUrl())return null;try{const r=await viaLector(`https://world.openfoodfacts.org/product/${encodeURIComponent(code)}`,12000);const html=await r.text();
+    const doc=new DOMParser().parseFromString(html,'text/html');const meta=p=>doc.querySelector(`meta[property="${p}"],meta[name="${p}"]`)?.getAttribute('content')||'';
+    const t=one(meta('og:title'));if(!t||/not found|no encontrado|error/i.test(t+' '+(doc.title||'')))return false;const parts=t.split(/\s+[-–]\s+/);
+    return {texto:parts[0]||t,marca:parts[1]||'',cant:parts[2]||'',foto:okUrl(meta('og:image'))?meta('og:image'):'',ubicacion:''}}catch(e){return e.code==='http'&&e.status===404?false:null}}
 async function onScanCode(code){const k=knownCode(code);if(k){pantryForm(null,{...k,codigo:code,_msg:'Ya lo habías escaneado antes: revisa la cantidad y la caducidad.'});return}
-  toast('Buscando el producto…');const r=await offLookup(code);
+  toast('Buscando el producto…');let r=await offLookup(code);if(r===null)r=await offPage(code);
   if(r&&r.texto)pantryForm(null,{...r,codigo:code,_msg:'Datos de Open Food Facts. Añade la caducidad si quieres que te avise.'});
   else pantryForm(null,{codigo:code,_msg:r===false?'Ese código no está en Open Food Facts. Escribe el nombre del producto y la próxima vez lo recordaré.':'No he podido consultar Open Food Facts (¿sin conexión?). Escribe el nombre a mano.'})}
 function scanProduct(){Scan.open(code=>onScanCode(code))}
