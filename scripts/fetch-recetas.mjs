@@ -2,7 +2,7 @@
 // Se ejecuta a diario desde GitHub Actions (Node 20, sin dependencias). Las fuentes que fallan se anotan y se saltan.
 import fs from 'node:fs/promises';
 
-const MAX_DIAS = 21, MAX_POR_FUENTE = 10, MAX_TOTAL = 90;
+const MAX_DIAS = 45, MAX_POR_FUENTE = 8, MAX_TOTAL = 90;
 const cfg = JSON.parse(await fs.readFile('fuentes.json', 'utf8'));
 const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', laquo: '«', raquo: '»', ndash: '–', mdash: '—', hellip: '…', iexcl: '¡', iquest: '¿', rsquo: '’', lsquo: '‘', ldquo: '“', rdquo: '”', ntilde: 'ñ', aacute: 'á', eacute: 'é', iacute: 'í', oacute: 'ó', uacute: 'ú' };
 const decode = s => String(s ?? '')
