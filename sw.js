@@ -2,7 +2,7 @@
    La página y su código se piden siempre a la red primero (con la copia guardada solo sin conexión),
    para que nunca se mezcle una página nueva con un código antiguo.
    Comparte dominio con Ex Libris y Farma·Lab: solo toca cachés que empiezan por «namnam-». */
-const VERSION='namnam-v0.1.1';
+const VERSION='namnam-v0.1.2';
 const SHELL=['./','index.html','app.js','config.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/maskable-512.png','icons/favicon.svg','icons/favicon-48.png'];
 const FRESH=/(\/|\.html|\/app\.js|\/config\.js|\.webmanifest)$/;
 

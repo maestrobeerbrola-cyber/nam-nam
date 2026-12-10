@@ -2,7 +2,7 @@
    App web instalable (PWA). Las recetas viven en el dispositivo (IndexedDB) y se sincronizan con un único archivo en tu Google Drive.
    Comparte dirección con Ex Libris y Farma·Lab (maestrobeerbrola-cyber.github.io): todo lo que guarda en el navegador lleva el prefijo «namnam». */
 'use strict';
-const VERSION='0.1.1';
+const VERSION='0.1.2';
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
@@ -384,7 +384,7 @@ function stepsOf(v,out=[]){if(!v)return out;
 function isoMin(s){const m=/^P(?:(\d+)D)?(?:T(?:(\d+(?:\.\d+)?)H)?(?:(\d+(?:\.\d+)?)M)?(?:(\d+(?:\.\d+)?)S)?)?$/i.exec(String(s||'').trim());if(!m)return null;
   const v=(+m[1]||0)*1440+(+m[2]||0)*60+(+m[3]||0)+(+m[4]||0)/60;return v>=1&&v<10000?Math.round(v):null}
 function yieldN(y){const s=[].concat(y||[]).map(one).join(' ');const m=/(\d+)/.exec(s);const n=m?+m[1]:0;return n>=1&&n<=60?n:null}
-function cleanIng(s){return one(s).replace(/^[^\p{L}\p{N}½¼¾⅓⅔⅛¿¡(]+/u,'').trim()}
+function cleanIng(s){return one(s).replace(/^[^\p{L}\p{N}½¼¾⅓⅔⅛¿¡(]+/u,'').replace(/(\d)\s*(?:count|unit|units|ud|uds)\b\.?\s*/gi,'$1 ').replace(/^(\d+(?:[.,]\d+)?)(g|kg|ml|l|cl|gr)\b/i,'$1 $2').trim()}
 function parseRecipeHTML(html,url){const doc=new DOMParser().parseFromString(html,'text/html');let R=null;
   for(const s of doc.querySelectorAll('script[type="application/ld+json" i]')){let j;try{j=JSON.parse(s.textContent.replace(/^\s*<!--|-->\s*$/g,'').replace(/[\u0000-\u001f]+/g,' '))}catch(e){continue}R=findRecipe(j);if(R)break}
   if(!R){const md=doc.querySelector('[itemtype*="schema.org/Recipe" i]');if(md){const ip=n=>[...md.querySelectorAll(`[itemprop~="${n}"]`)];const val=e=>e?(e.getAttribute('content')||e.getAttribute('datetime')||e.getAttribute('src')||e.textContent||''):'';
@@ -400,7 +400,8 @@ function parseRecipeHTML(html,url){const doc=new DOMParser().parseFromString(htm
   const seen=new Set();const kws=(Array.isArray(R.keywords)?R.keywords:String(R.keywords||'').split(',')).map(k=>one(k).toLowerCase()).filter(k=>k.length>2&&k.length<=24&&!/receta|recipe/.test(k)&&!seen.has(k)&&seen.add(k)).slice(0,4);
   const cat=guessCat([].concat(R.recipeCategory||[]).join(' '),titulo);
   let foto=abs(imgOf(R.image)||meta('og:image'));if(foto.startsWith('http:'))foto='https:'+foto.slice(5);
-  const tPrep=isoMin(R.prepTime),tCoc=isoMin(R.cookTime),tTotal=isoMin(R.totalTime);
+  let tPrep=isoMin(R.prepTime),tCoc=isoMin(R.cookTime);const tTotal=isoMin(R.totalTime);
+  if(tTotal&&((tPrep||0)+(tCoc||0)>tTotal)){tPrep=null;tCoc=null}
   return {titulo,descripcion:one(R.description||meta('og:description')||'').slice(0,500),fotoUrl:okUrl(foto)?foto:'',raciones:yieldN(R.recipeYield),
     tPrep,tCoc,tTotal:tTotal&&tTotal!==(tPrep||0)+(tCoc||0)?tTotal:null,ingredientes,pasos,categoria:cat,etiquetas:kws,
     origen:{tipo:'web',nombre:site.slice(0,120),url,autor},estado:'probar',pendiente:!(ingredientes.length&&pasos.length)}}
