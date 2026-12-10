@@ -1,0 +1,17 @@
+{
+  "nota": "Webs y blogs de cocina de los que Ñam Ñam recoge recetas nuevas cada día. 'filtro' (opcional) es una expresión que debe aparecer en el enlace para quedarse solo con recetas.",
+  "fuentes": [
+    { "nombre": "Directo al Paladar", "rss": "https://www.directoalpaladar.com/index.xml", "filtro": "/recetas" },
+    { "nombre": "Directo al Paladar", "rss": "https://feeds.weblogssl.com/directoalpaladar", "filtro": "/recetas" },
+    { "nombre": "Recetas de Rechupete", "rss": "https://www.recetasderechupete.com/feed/" },
+    { "nombre": "Javirecetas", "rss": "https://www.javirecetas.com/feed/" },
+    { "nombre": "Webos Fritos", "rss": "https://webosfritos.es/feed/" },
+    { "nombre": "Velocidad Cuchara", "rss": "https://www.velocidadcuchara.com/feed/" },
+    { "nombre": "Pequerecetas", "rss": "https://www.pequerecetas.com/feed/" },
+    { "nombre": "Divina Cocina", "rss": "https://www.divinacocina.es/feed/" },
+    { "nombre": "Recetas de Escándalo", "rss": "https://www.recetasdeescandalo.com/feed/" },
+    { "nombre": "La cocina de Frabisa", "rss": "https://lacocinadefrabisa.lavozdegalicia.es/feed/" },
+    { "nombre": "Cuuking", "rss": "https://www.cuuking.com/feed/" },
+    { "nombre": "Gastronomía & Cía", "rss": "https://gastronomiaycia.republica.com/feed/", "filtro": "receta" }
+  ]
+}

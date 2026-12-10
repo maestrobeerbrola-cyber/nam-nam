@@ -2,7 +2,7 @@
    App web instalable (PWA). Las recetas viven en el dispositivo (IndexedDB) y se sincronizan con un único archivo en tu Google Drive.
    Comparte dirección con Ex Libris y Farma·Lab (maestrobeerbrola-cyber.github.io): todo lo que guarda en el navegador lleva el prefijo «namnam». */
 'use strict';
-const VERSION='0.3.0';
+const VERSION='0.4.0';
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
