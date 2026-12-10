@@ -5,5 +5,5 @@
 //   Si lo dejas vacío, se puede pegar en Ajustes dentro de la app.
 window.NAMNAM_CONFIG = {
   googleClientId: '120970057101-90lb61o5f1uo92m425pe4judm4jcbjre.apps.googleusercontent.com',
-  lectorUrl: ''
+  lectorUrl: 'https://nam-nam-lector.maestrobeerbrola.workers.dev'
 };
