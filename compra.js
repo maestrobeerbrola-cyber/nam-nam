@@ -62,8 +62,8 @@ const Compra={
     for(const e of entries){const r=recOf(e);if(!r)continue;const f=facOf(e);
       for(const line of r.ingredientes||[]){if(isHd(line))continue;const p=parseIng(line);if(!p.key||SKIP.test(p.key))continue;
         const o=acc.get(p.key)||{name:p.name,qs:{},recetas:new Set(),u:p.u};if(p.q!=null)o.qs[p.u]=(o.qs[p.u]||0)+p.q*f;o.recetas.add(r.titulo||'');acc.set(p.key,o)}}
-    let n=0;for(const [key,o] of acc){const sec=secFor(key,o.u);
-      putIn('compra',{texto:capf(o.name),cant:Object.entries(o.qs).map(([u,q])=>fmtQ(q,u)).join(' + '),key,seccion:sec,tienda:tiendaDe(sec),hecho:false,origen:'menu',recetas:[...o.recetas].filter(Boolean),semana,creado:Date.now()});n++}
+    let n=0;for(const [key,o] of acc){const sec=secFor(key,o.u);const tengo=typeof pantryMatch==='function'?pantryMatch(key)[0]:null;
+      putIn('compra',{texto:capf(o.name),cant:Object.entries(o.qs).map(([u,q])=>fmtQ(q,u)).join(' + '),key,seccion:sec,tienda:tiendaDe(sec),hecho:false,origen:'menu',recetas:[...o.recetas].filter(Boolean),semana,creado:Date.now(),tengo:tengo?(tengo.cant?`${tengo.texto} (${tengo.cant})`:tengo.texto):''});n++}
     commit();return n},
   addText(t,origen='manual'){const p=parseIng(t);if(!p.key)return null;const dup=live('compra').find(x=>!x.hecho&&x.key===p.key);if(dup)return {dup};
     const sec=secFor(p.key,p.u);return putIn('compra',{texto:capf(p.name),cant:fmtQ(p.q,p.u),key:p.key,seccion:sec,tienda:tiendaDe(sec),hecho:false,origen,recetas:[],creado:Date.now()})},
@@ -80,7 +80,7 @@ TOPS.compra=()=>{const p=Compra.pending().length,h=live('compra').length-p;$('#s
 VIEWS.compra=renderCompra;
 FABS.compra={label:'Añadir a la lista',fn:()=>{window.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>$('#caddi')?.focus(),250)}};
 function itemHTML(x){const sub=x.origen==='menu'&&x.recetas?.length?'Para '+x.recetas.slice(0,3).join(', ')+(x.recetas.length>3?'…':''):x.origen==='basico'?'Básico':'';
-  return `<li class="ci${x.hecho?' hecho':''}"><label><input type="checkbox" class="cbx" data-c="${esc(x.id)}" ${x.hecho?'checked':''}><span><b>${esc(x.texto)}</b>${x.cant?` <em>${esc(x.cant)}</em>`:''}${sub?`<small>${esc(sub)}</small>`:''}</span></label><button type="button" class="cedit" data-ce="${esc(x.id)}" aria-label="Editar ${esc(x.texto)}">${ic('more')}</button></li>`}
+  return `<li class="ci${x.hecho?' hecho':''}"><label><input type="checkbox" class="cbx" data-c="${esc(x.id)}" ${x.hecho?'checked':''}><span><b>${esc(x.texto)}</b>${x.cant?` <em>${esc(x.cant)}</em>`:''}${sub?`<small>${esc(sub)}</small>`:''}${x.tengo&&!x.hecho?`<small class="tengo">En la despensa: ${esc(x.tengo)}</small>`:''}</span></label><button type="button" class="cedit" data-ce="${esc(x.id)}" aria-label="Editar ${esc(x.texto)}">${ic('more')}</button></li>`}
 function renderCompra(){const el=$('#comprav');const all=live('compra'),P=all.filter(x=>!x.hecho),H=all.filter(x=>x.hecho).sort((a,b)=>(b.hechoEn||0)-(a.hechoEn||0));
   const ts=orderTiendas([...new Set(P.map(x=>x.tienda||tiendas()[0]))]);if(C.tienda&&!ts.includes(C.tienda))C.tienda='';
   const showT=C.tienda?[C.tienda]:ts;
@@ -91,7 +91,7 @@ function renderCompra(){const el=$('#comprav');const all=live('compra'),P=all.fi
     <div class="trow ctools"><button type="button" class="btn sm" id="cbas">${ic('list')}Básicos</button><button type="button" class="btn sm" id="cshare" ${P.length?'':'disabled'}>${ic('share')}Compartir</button><button type="button" class="btn sm" id="cmore">${ic('more')}Más</button></div>
     ${ts.length>1?`<div class="chips" role="group" aria-label="Tienda" style="margin-top:10px"><button type="button" class="chip" data-t="" aria-pressed="${!C.tienda}">Todas</button>${ts.map(t=>`<button type="button" class="chip" data-t="${esc(t)}" aria-pressed="${C.tienda===t}">${ic('store')}${esc(t)}</button>`).join('')}</div>`:''}
     <div class="cl">${P.length?list:`<div class="empty">${ic('cart').replace('class="ic"','class="ic big"')}<h2>${H.length?'¡Todo comprado!':'La lista está vacía'}</h2><p>Escribe arriba lo que necesites, añade tus básicos o genera la lista desde el menú de la semana.</p><div class="trow"><button type="button" class="btn pri" id="cgomenu">${ic('cal')}Desde el menú</button><button type="button" class="btn" id="cbas2">${ic('list')}Básicos</button></div></div>`}</div>
-    ${H.length?`<details class="carro" ${P.length?'':'open'}><summary>En el carro <span>${H.length}</span></summary><ul class="citems">${H.map(itemHTML).join('')}</ul><div class="trow" style="margin-top:12px"><button type="button" class="btn sm" id="cclear">${ic('trash')}Quitar lo comprado</button></div></details>`:''}`}
+    ${H.length?`<details class="carro" ${P.length?'':'open'}><summary>En el carro <span>${H.length}</span></summary><ul class="citems">${H.map(itemHTML).join('')}</ul><div class="trow" style="margin-top:12px"><button type="button" class="btn sm pri" id="cpantry">${ic('jar')}Guardar en la despensa</button><button type="button" class="btn sm" id="cclear">${ic('trash')}Quitar lo comprado</button></div></details>`:''}`}
 $('#comprav').addEventListener('submit',e=>{if(e.target.id!=='cadd')return;e.preventDefault();const i=$('#caddi');const v=i.value.trim();if(!v)return;
   const parts=v.split(/\s*[;\n]\s*|,\s+(?=\D)/).filter(Boolean);let added=0,dups=[];for(const p of parts){const r=Compra.addText(p);if(r?.dup)dups.push(r.dup.texto);else if(r)added++}
   commit();i.value='';i.focus();if(dups.length)toast(`Ya estaba en la lista: ${dups.join(', ')}`)});
@@ -105,6 +105,9 @@ $('#comprav').addEventListener('click',e=>{const t=e.target;
   if(t.closest('#cshare')){shareList();return}
   if(t.closest('#cmore')){compraMore();return}
   if(t.closest('#cgomenu')){goTab('menu');return}
+  if(t.closest('#cpantry')){const H=live('compra').filter(x=>x.hecho);let n=0;const NO=['Droguería y limpieza','Higiene'];
+    for(const x of H){if(!NO.includes(x.seccion)){const dup=live('despensa').find(p=>(p.key||keyOf(p.texto))===x.key);if(dup)store.despensa[dup.id]={...dup,cant:x.cant||dup.cant,actualizado:Date.now()};else putIn('despensa',{texto:x.texto,key:x.key,cant:x.cant||'',ubicacion:ubiFor(x.seccion,x.key),caduca:'',creado:Date.now()});n++}delIn('compra',x.id)}
+    commit();toast(`${plural(n,'producto guardado','productos guardados')} en la despensa`,{label:'Ver',fn:()=>goTab('despensa')});return}
   if(t.closest('#cclear')){const H=live('compra').filter(x=>x.hecho);H.forEach(x=>delIn('compra',x.id));commit();toast(`${plural(H.length,'cosa quitada','cosas quitadas')} de la lista`)}});
 async function shareList(){const text=Compra.shareText();
   if(navigator.share){try{await navigator.share({title:'Lista de la compra',text});return}catch(e){if(e?.name==='AbortError')return}}

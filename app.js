@@ -2,7 +2,7 @@
    App web instalable (PWA). Las recetas viven en el dispositivo (IndexedDB) y se sincronizan con un único archivo en tu Google Drive.
    Comparte dirección con Ex Libris y Farma·Lab (maestrobeerbrola-cyber.github.io): todo lo que guarda en el navegador lleva el prefijo «namnam». */
 'use strict';
-const VERSION='0.2.0';
+const VERSION='0.3.0';
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
@@ -129,9 +129,9 @@ function markTimers(text){const tm=findTimers(text);let out='',i=0;for(const x o
 let sheetBusy=false;
 function openSheet(html,mount){const sc=$('#scrim'),sh=$('#sheet');sh.innerHTML=html;sc.hidden=false;sh.scrollTop=0;document.body.classList.add('lock');requestAnimationFrame(()=>sc.classList.add('on'));Nav.sync();mount&&mount(sh)}
 function closeSheet(force){if(sheetBusy&&!force){Nav.sync();return}sheetBusy=false;const sc=$('#scrim');sc.classList.remove('on');sc.hidden=true;$('#sheet').innerHTML='';unlock();Nav.sync()}
-function unlock(){if($('#scrim').hidden&&$('#cam').hidden&&$('#ck').hidden)document.body.classList.remove('lock')}
+function unlock(){if($('#scrim').hidden&&$('#cam').hidden&&$('#ck').hidden&&($('#scan')?.hidden??true))document.body.classList.remove('lock')}
 $('#scrim').addEventListener('click',e=>{if(e.target.id==='scrim'||e.target.closest('[data-close]'))closeSheet()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#scrim').hidden&&$('#cam').hidden&&$('#ck').hidden)closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#scrim').hidden&&$('#cam').hidden&&$('#ck').hidden&&($('#scan')?.hidden??true))closeSheet()});
 const head=t=>`<div class="sh-head"><h2>${esc(t)}</h2><button type="button" class="x" data-close aria-label="Cerrar">${ic('x')}</button></div>`;
 function confirmFoot(foot,q,yes,fn){const old=foot.innerHTML;foot.innerHTML=`<span style="font-weight:700">${esc(q)}</span><span class="sp"></span><button type="button" class="btn" data-no>Cancelar</button><button type="button" class="btn warn" data-yes>${esc(yes)}</button>`;
   foot.querySelector('[data-no]').onclick=()=>{foot.innerHTML=old;foot.dispatchEvent(new Event('restore'))};foot.querySelector('[data-yes]').onclick=fn}
@@ -553,12 +553,12 @@ document.addEventListener('keydown',e=>{if($('#ck').hidden||!$('#cam').hidden||e
 
 /* ================= botón Atrás: cierra la capa abierta (cámara, ingredientes, modo cocinar, ficha) ================= */
 const Nav={depth:0,ignore:0,t:0,
-  layers(){return ['#scrim','#ck','#ckpan','#cam'].filter(s=>!$(s).hidden&&(s!=='#ckpan'||!$('#ck').hidden)).length},
+  layers(){return ['#scrim','#ck','#ckpan','#cam','#scan'].filter(s=>$(s)&&!$(s).hidden&&(s!=='#ckpan'||!$('#ck').hidden)).length},
   sync(){clearTimeout(this.t);this.t=setTimeout(()=>{const L=this.layers();
     while(this.depth<L){try{history.pushState({nam:1},'',location.href)}catch(e){return}this.depth++}
     if(this.depth>L){const k=this.depth-L;this.depth=L;if(history.state&&history.state.nam){this.ignore++;setTimeout(()=>{this.ignore=0},1000);history.go(-k)}}},0)}};
 addEventListener('popstate',()=>{if(Nav.ignore>0){Nav.ignore--;return}if(Nav.depth<=0)return;Nav.depth--;
-  if(!$('#cam').hidden)Photo.close();else if(!$('#ck').hidden&&!$('#ckpan').hidden){$('#ckpan').hidden=true;if(Cook.i===0)Cook.render()}else if(!$('#ck').hidden)Cook.close();else if(!$('#scrim').hidden)closeSheet();
+  if($('#scan')&&!$('#scan').hidden)Scan.close();else if(!$('#cam').hidden)Photo.close();else if(!$('#ck').hidden&&!$('#ckpan').hidden){$('#ckpan').hidden=true;if(Cook.i===0)Cook.render()}else if(!$('#ck').hidden)Cook.close();else if(!$('#scrim').hidden)closeSheet();
   Nav.sync()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!$('#ck').hidden)Cook.wake()});
 
@@ -666,7 +666,7 @@ function settingsSheet(){const cfgId=(CFG.googleClientId||'').trim(),cfgL=(CFG.l
 /* ================= navegación y arranque ================= */
 /* Pestañas: cada módulo (menu.js, compra.js…) registra su vista, su cabecera y su botón + */
 const VIEWS={recetas:()=>renderList()},TOPS={},FABS={recetas:{label:'Añadir receta',fn:()=>addSheet()}};
-const TABS=['recetas','menu','compra','despensa','novedades'],ONTAB={};
+const TABS=['recetas','menu','compra','despensa','novedades'],ONTAB={},BOOT=[];
 function render(){if(!S.loaded)return;(TOPS[S.tab]||renderTop)();(VIEWS[S.tab]||VIEWS.recetas)();fabUI()}
 function fabUI(){const f=FABS[S.tab],b=$('#fab');b.hidden=!f;if(f){b.querySelector('span').textContent=f.label;b.setAttribute('aria-label',f.label);b.querySelector('use').setAttribute('href','#i-'+(f.icon||'plus'))}}
 function setTab(t){if(!TABS.includes(t)||!$('#v-'+t))t='recetas';const ch=S.tab!==t;S.tab=t;$$('.view').forEach(v=>v.hidden=v.id!=='v-'+t);
@@ -684,7 +684,7 @@ addEventListener('DOMContentLoaded',async()=>{
   try{await KV.open()}catch(e){}
   try{const st=await KV.get('state');if(st&&typeof st==='object'){for(const c of COLLS)store[c]=st[c]||{};store.ajustes=st.ajustes||{};store.meta={rev:0,...(st.meta||{})}}}catch(e){banner('No he podido leer los datos guardados en este dispositivo.')}
   try{navigator.storage?.persist?.()}catch(e){}
-  refresh();S.loaded=true;render();
+  refresh();S.loaded=true;render();BOOT.forEach(f=>{try{f()}catch(e){}});
   if(!shared())route();
   if(!Sync.clientId())Sync.set('noconfig');else{Sync.set(Sync.connected()?(Sync.token()?'ok':'tap'):'off');Sync.gis().then(()=>Sync.initClient()).catch(()=>{});if(Sync.connected()&&Sync.token())Sync.run(false)}
   try{sessionStorage.removeItem('namnam-fix')}catch(e){}

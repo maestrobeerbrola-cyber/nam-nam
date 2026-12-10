@@ -25,6 +25,7 @@
     { "name": "Nueva receta", "short_name": "Nueva", "url": "./#nueva", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Receta desde un enlace", "short_name": "Enlace", "url": "./#enlace", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Menú de la semana", "short_name": "Menú", "url": "./#menu", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Lista de la compra", "short_name": "Compra", "url": "./#compra", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+    { "name": "Lista de la compra", "short_name": "Compra", "url": "./#compra", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Despensa", "short_name": "Despensa", "url": "./#despensa", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }
