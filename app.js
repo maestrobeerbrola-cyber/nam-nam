@@ -2,7 +2,7 @@
    App web instalable (PWA). Las recetas viven en el dispositivo (IndexedDB) y se sincronizan con un único archivo en tu Google Drive.
    Comparte dirección con Ex Libris y Farma·Lab (maestrobeerbrola-cyber.github.io): todo lo que guarda en el navegador lleva el prefijo «namnam». */
 'use strict';
-const VERSION='0.4.0';
+const VERSION='0.5.0';
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
@@ -41,7 +41,7 @@ const KV={db:null,
     return new Promise((res,rej)=>{const t=this.db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}};
 /* Colecciones que se guardan y sincronizan: recetas, menú, lista de la compra, básicos y despensa; más los ajustes */
 const COLLS=['recipes','menu','compra','basicos','despensa'];
-const AJ0={comensales:4,comidas:['desayuno','comida','merienda','cena'],tiendas:['Supermercado','Mercado'],secTienda:{}};
+const AJ0={comensales:4,comidas:['comida','cena'],tiendas:['Supermercado','Mercado'],secTienda:{}};
 let store={recipes:{},menu:{},compra:{},basicos:{},despensa:{},ajustes:{},meta:{rev:0}};
 const S={list:[],loaded:false,tab:'recetas',q:'',fil:'all',cat:'',tag:'',sort:LS.get('sort','reciente')};
 const aj=()=>({...AJ0,...(store.ajustes||{})});
@@ -169,13 +169,13 @@ function renderList(){
   $('#fsort').innerHTML=SORTS.map(([k,l])=>`<option value="${k}" ${S.sort===k?'selected':''}>${l}</option>`).join('');
   const el=$('#list');$('#tools').hidden=!S.list.length;
   if(!S.loaded){el.innerHTML='';$('#count').textContent='';return}
-  if(!S.list.length){$('#count').textContent='';el.innerHTML=`<div class="empty">${EMPTY_SVG}<h2>Tu recetario está vacío</h2><p>Apunta tus recetas de siempre, guarda las que encuentres en webs o pega el texto que te pasaron por mensaje.</p><div class="trow"><button type="button" class="btn pri" data-add="form">${ic('pen')}Escribir una receta</button><button type="button" class="btn" data-add="link">${ic('link')}Desde un enlace</button><button type="button" class="btn" data-add="paste">${ic('paste')}Pegar texto</button></div></div>`;return}
+  if(!S.list.length){$('#count').textContent='';el.innerHTML=`<div class="empty">${EMPTY_SVG}<h2>Tu recetario está vacío</h2><p>Apunta tus recetas de siempre, guarda las que encuentres en webs o pega el texto que te pasaron por mensaje.</p><div class="trow"><button type="button" class="btn pri" data-add="form">${ic('pen')}Escribir una receta</button><button type="button" class="btn" data-add="link">${ic('link')}Desde un enlace</button><button type="button" class="btn" data-add="paste">${ic('paste')}Pegar texto</button><button type="button" class="btn" data-add="pdf">${ic('file')}Desde un PDF</button></div></div>`;return}
   const L=filtered();const any=S.q||S.fil!=='all'||S.cat||S.tag;
   $('#count').textContent=any?`${plural(L.length,'receta','recetas')} de ${S.list.length}`:plural(S.list.length,'receta','recetas');
   el.innerHTML=L.length?`<div class="grid">${L.map(card).join('')}</div>`:`<div class="empty"><h2>No hay recetas así</h2><p>Prueba con otra palabra o quita los filtros.</p><div class="trow"><button type="button" class="btn" id="clrf">Quitar filtros</button></div></div>`}
 function clearF(){S.q='';S.fil='all';S.cat='';S.tag='';$('#q').value='';renderList()}
 $('#list').addEventListener('click',e=>{const c=e.target.closest('.rc');if(c){openDetail(c.dataset.id);return}if(e.target.closest('#clrf')){clearF();return}
-  const a=e.target.closest('[data-add]');if(a)({form:()=>recipeForm(),link:()=>linkSheet(),paste:()=>pasteSheet()})[a.dataset.add]()});
+  const a=e.target.closest('[data-add]');if(a)({form:()=>recipeForm(),link:()=>linkSheet(),paste:()=>pasteSheet(),pdf:()=>pdfSheet()})[a.dataset.add]()});
 $('#fchips').addEventListener('click',e=>{const b=e.target.closest('[data-fil]');if(!b)return;S.fil=b.dataset.fil;renderList()});
 let qT;$('#q').addEventListener('input',e=>{clearTimeout(qT);qT=setTimeout(()=>{S.q=e.target.value;renderList()},120)});
 $('#fcat').addEventListener('change',e=>{S.cat=e.target.value;renderList()});
@@ -317,8 +317,9 @@ function addSheet(){openSheet(head('Añadir receta')+`<div class="addopts">
   <button type="button" class="addopt" data-a="form"><span class="ico">${ic('pen')}</span><span><b>Escribirla</b><small>Rellena la ficha a mano: ingredientes, pasos, foto…</small></span></button>
   <button type="button" class="addopt" data-a="link"><span class="ico">${ic('link')}</span><span><b>Desde un enlace</b><small>Pega la dirección de una web de recetas y la app rellena la ficha.</small></span></button>
   <button type="button" class="addopt" data-a="paste"><span class="ico">${ic('paste')}</span><span><b>Pegar el texto</b><small>Copia una receta de un mensaje, un correo o Instagram y pégala aquí.</small></span></button>
+  <button type="button" class="addopt" data-a="pdf"><span class="ico">${ic('file')}</span><span><b>Desde un PDF</b><small>Sube un PDF con una o varias recetas y las separo para que elijas cuáles guardar.</small></span></button>
   </div><p class="hint">En el móvil también puedes mandar una receta a Ñam Ñam desde Chrome con «Compartir».</p>`,sh=>{
-  sh.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>({form:()=>recipeForm(),link:()=>linkSheet(),paste:()=>pasteSheet()})[b.dataset.a]()))})}
+  sh.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>({form:()=>recipeForm(),link:()=>linkSheet(),paste:()=>pasteSheet(),pdf:()=>pdfSheet()})[b.dataset.a]()))})}
 $('#fab').addEventListener('click',()=>FABS[S.tab]?.fn());
 
 const lectorUrl=()=>((CFG.lectorUrl||'').trim()||LS.get('lector','')).replace(/\/+$/,'');
@@ -417,18 +418,25 @@ function parseRecipeHTML(html,url){const doc=new DOMParser().parseFromString(htm
   return {titulo,descripcion:one(R.description||meta('og:description')||'').slice(0,500),fotoUrl:okUrl(foto)?foto:'',raciones:yieldN(R.recipeYield),
     tPrep,tCoc,tTotal:tTotal&&tTotal!==(tPrep||0)+(tCoc||0)?tTotal:null,ingredientes,pasos,categoria:cat,etiquetas:kws,
     origen:{tipo:'web',nombre:site.slice(0,120),url,autor},estado:'probar',pendiente:!(ingredientes.length&&pasos.length)}}
-function parseRecipeText(text){
+/* wrapped: el texto viene de un PDF, con los párrafos partidos en líneas; se vuelven a unir */
+function parseRecipeText(text,opt={}){
   const L=String(text||'').replace(/\r/g,'').split('\n').map(s=>s.replace(/[ \t ]+/g,' ').trim());
   const key=s=>norm(s).replace(/[^a-z ]/g,'').trim();
   const isIng=s=>s.length<45&&/^(ingredientes?|ingredients|necesitas|lo que necesitas)\b/.test(key(s));
   const isStep=s=>s.length<45&&/^(elaboracion|preparacion|pasos|instrucciones|modo de (preparacion|hacerlo|elaboracion)|procedimiento|como se hace|como hacerlo|paso a paso|metodo)\b/.test(key(s));
   const isTagLine=s=>/^(#[\p{L}\p{N}_]+\s*)+$/u.test(s);
   const isMeta=s=>s.length<60&&/^(para\s+\d+\s*(personas|raciones|comensales|porciones|pax)|\d+\s*(personas|raciones|comensales|porciones)|(raciones|porciones|comensales|personas|tiempo( total| de preparacion| de coccion)?|dificultad)\s*:)/.test(norm(s).replace(/^[^a-z0-9]+/,''));
-  let titulo='',mode='';const ing=[],pas=[],free=[];
+  let titulo='',mode='';const ing=[],pas=[],free=[],ingR=[],pasR=[];
   for(const raw of L){if(!raw||isTagLine(raw)||isMeta(raw))continue;
     if(isIng(raw)){mode='i';continue}if(isStep(raw)){mode='p';continue}
     if(!titulo&&!mode){titulo=raw.replace(/^[^\p{L}\p{N}¿¡]+|[^\p{L}\p{N}!?)]+$/gu,'');continue}
-    if(mode==='i'){const s=cleanIng(raw);if(s)ing.push(isHd(s)?s:s)}else if(mode==='p'){const s=stripNum(raw.replace(/^[^\p{L}\p{N}¿¡]+(?=\p{L}|\d)/u,''));if(s)pas.push(s)}else free.push(raw)}
+    if(mode==='i')ingR.push(raw);else if(mode==='p')pasR.push(raw);else free.push(raw)}
+  const newStep=s=>/^(\d{1,2}\s*[.)º:\-–]|paso\s*\d|[-•*·▪✅🔸])/iu.test(s)||isHd(s);
+  const join=(p,s)=>p.endsWith('-')&&/^\p{Ll}/u.test(s)?p.slice(0,-1)+s:p+' '+s;
+  const mergeP=a=>{const o=[];for(const s of a){const p=o[o.length-1];if(p!=null&&!newStep(s)&&(!/[.!?:)»"]$/.test(p)||/^\p{Ll}/u.test(s)))o[o.length-1]=join(p,s);else o.push(s)}return o};
+  const mergeI=a=>{const o=[];for(const s of a){const p=o[o.length-1];if(p!=null&&!newStep(s)&&!QRE.test(s)&&(/(,|\sde|\sy|\so|\scon|\sdel|-)$/i.test(p)||/^\(/.test(s)))o[o.length-1]=join(p,s);else o.push(s)}return o};
+  for(const raw of opt.wrapped?mergeI(ingR):ingR){const s=cleanIng(raw);if(s)ing.push(s)}
+  for(const raw of opt.wrapped?mergeP(pasR):pasR){const s=stripNum(raw.replace(/^[^\p{L}\p{N}¿¡]+(?=\p{L}|\d)/u,''));if(s)pas.push(s)}
   let descripcion='';
   if(!ing.length&&!pas.length){for(const s of free){if(/^[-•*·▪️✅🔸]/u.test(s)||QRE.test(s))ing.push(cleanIng(s));else pas.push(stripNum(s))}}
   else descripcion=free.join(' ').slice(0,500);

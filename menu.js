@@ -28,6 +28,8 @@ function thumb(r){const src=r?photoSrc(r):'';return `<span class="th" style="--c
 TOPS.menu=()=>{const w=M.week,n=new Set(weekItems(w).map(e=>e.fecha+e.comida)).size;
   $('#stats').textContent=n?`${plural(n,'comida planificada','comidas planificadas')} ${w===thisWeek()?'esta semana':'en esa semana'}`:'Menú de la semana sin planificar'};
 VIEWS.menu=renderMenu;
+/* Desde la versión 0.5 el menú es solo de comida y cena: quien tenía guardadas las cuatro comidas pasa a esas dos (una sola vez) */
+BOOT.push(()=>{const a=store.ajustes||{};if(!a.menu2&&Array.isArray(a.comidas)&&a.comidas.length===4)setAj({comidas:['comida','cena'],menu2:1})});
 ONTAB.menu=()=>{if(M.week!==thisWeek()||matchMedia('(min-width:1100px)').matches)return;const d=$('#menuv .day.today');if(d&&d.previousElementSibling)requestAnimationFrame(()=>window.scrollTo({top:d.getBoundingClientRect().top+scrollY-12}))};
 function renderMenu(){const w=M.week,cur=thisWeek(),t=today(),cs=comidasOn();const el=$('#menuv');
   const items=weekItems(w);const prevHas=weekItems(ymd(addDays(parseD(w),-7))).length>0;
