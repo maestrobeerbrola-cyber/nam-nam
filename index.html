@@ -288,12 +288,87 @@ mark.tm{background:var(--warnbg);color:inherit;border-radius:4px;padding:0 3px;f
 .done-pic{width:min(220px,60vw);margin:6px auto 12px;display:block;color:var(--band)}
 .ck-fin{display:grid;gap:16px;text-align:left}
 .ck-fin .center{text-align:center}
+/* barra de pestañas: abajo en el móvil, arriba en el PC */
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding-bottom:env(safe-area-inset-bottom)}
+.bnav a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 2px 10px;color:var(--mute);text-decoration:none;font-size:12.5px;font-weight:700;min-height:60px;white-space:nowrap}
+.bnav a[aria-current=page]{color:var(--accent)}
+.bnav a[aria-current=page] .ic{stroke-width:2.3}
+.bnav .ic{width:24px;height:24px}
+body{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
+.fab{bottom:calc(80px + env(safe-area-inset-bottom))}
+.toast{bottom:calc(156px + env(safe-area-inset-bottom))}
+@media(min-width:760px){.bnav{position:sticky;top:0;bottom:auto;display:flex;justify-content:center;gap:6px;border:0;border-bottom:1px solid var(--line);padding:24px 16px 10px;background:var(--bg)}
+  .bnav a{flex-direction:row;min-height:44px;padding:0 18px;border-radius:999px;font-size:15px;gap:8px}.bnav a:hover{color:var(--ink)}
+  .bnav a[aria-current=page]{background:var(--ink);color:var(--bg)}.bnav .ic{width:20px;height:20px}
+  body{padding-bottom:110px}.fab{bottom:calc(22px + env(safe-area-inset-bottom))}.toast{bottom:calc(100px + env(safe-area-inset-bottom))}main{padding-top:18px}}
+.ic.big{width:64px;height:64px;color:var(--mute);stroke-width:1.3}
+input.cbx,.chk input{appearance:none;width:30px;height:30px;min-height:0;padding:0;border-radius:9px;border:2px solid var(--mute);flex:none;display:grid;place-items:center;cursor:pointer;background:var(--bg)}
+input.cbx:checked{background:var(--olive);border-color:var(--olive)}
+input.cbx:checked::after{content:"";width:12px;height:7px;border:3px solid #fff;border-top:0;border-right:0;transform:translateY(-2px) rotate(-45deg)}
+input.cbx:disabled{opacity:.35;cursor:default}
+/* menú semanal */
+.mhead{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.mhead .mt{flex:1;text-align:center}
+.mhead h2{font:600 clamp(24px,5vw,30px)/1.15 var(--serif);margin:0}
+.mhead p{margin:3px 0 0;color:var(--mute);font-weight:700;font-size:15px}
+.mtools{justify-content:center;margin-bottom:16px}
+.mhint{margin-bottom:16px}
+.week{display:grid;gap:14px}
+@media(min-width:1100px){main:has(#v-menu:not([hidden])){max-width:1500px}.week{grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;align-items:start}.slot{grid-template-columns:1fr!important;gap:4px!important}.sl{padding-top:2px!important}}
+.day{background:var(--panel);border-radius:18px;padding:12px 12px 8px}
+.day.today{box-shadow:inset 0 0 0 2.5px var(--band)}
+.day.past{opacity:.7}
+.day h3{margin:0 0 6px;font:600 20px var(--serif);display:flex;align-items:baseline;gap:6px}
+.day h3 span{color:var(--mute)}
+.day h3 i{margin-left:auto;font:800 11.5px var(--sans);background:var(--band);color:#fff;padding:3px 9px;border-radius:999px;text-transform:uppercase;letter-spacing:.05em;align-self:center}
+.slot{display:grid;grid-template-columns:84px minmax(0,1fr);gap:8px;align-items:start;padding:7px 0;border-top:1px dashed var(--line)}
+.sl{font-size:12px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;padding-top:12px}
+.si{display:flex;flex-direction:column;gap:6px}
+.mi{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:10px;align-items:center;background:var(--bg);border-radius:12px;padding:6px 10px 6px 6px;min-height:46px;border:1px solid var(--line)}
+.mi:hover{border-color:var(--mute)}.mi:focus-visible{outline:3px solid var(--accent)}
+.th{width:46px;height:35px;border-radius:8px;flex:none;background-color:var(--c);background-size:cover;background-position:center}
+.mi b{display:block;font:600 15.5px/1.25 var(--serif)}
+.mi small{display:block;color:var(--mute);font-size:12.5px;font-weight:700}
+.mi.txt{padding-left:12px}.mi.txt b{font:italic 700 15px var(--sans)}
+.mi.done{border-color:var(--olive);box-shadow:inset 3px 0 0 var(--olive)}.mi.done small::before{content:"✓ Cocinada · ";color:var(--olive)}
+.sadd{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;border:1.5px dashed var(--line);border-radius:12px;color:var(--mute);font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px}
+.sadd .ic{width:18px;height:18px}
+.si .mi~.sadd{min-height:34px;border-style:dotted}
+.sadd:hover{color:var(--accent);border-color:var(--accent)}.sadd:focus-visible{outline:3px solid var(--accent)}
+.plist{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
+.pr{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:12px;align-items:center;padding:8px;border-radius:14px;border:1px solid var(--line);width:100%}
+.pr:hover{border-color:var(--mute)}.pr:focus-visible{outline:3px solid var(--accent)}
+.pr .th{width:60px;height:45px}
+.pr b{display:block;font:600 16.5px/1.25 var(--serif)}.pr small{display:block;color:var(--mute);font-size:13.5px}
+.pr.sel{cursor:default;border:0;padding:0}
+.daychips{display:flex;flex-wrap:wrap;gap:8px}
+details.move{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+details.move summary,details.carro summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center;gap:8px}
+/* lista de la compra */
+.cadd{display:flex;gap:8px}
+.cadd input{min-height:52px;border-radius:14px;background:var(--panel);border-color:transparent}
+.cadd .btn{min-height:52px;width:56px;padding:0;flex:none;border-radius:14px}
+.ctools{margin-top:10px}
+.cl h3.tienda{font:600 24px var(--serif);margin:26px 0 0;display:flex;gap:10px;align-items:baseline}
+.cl h3.tienda span,details.carro summary span{font:700 14px var(--sans);color:var(--mute)}
+.cl h4{font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--accent);margin:18px 0 2px}
+.citems{list-style:none;margin:0;padding:0}
+.ci{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line)}
+.ci label{flex:1;display:flex;gap:14px;align-items:center;min-height:56px;padding:6px 0;cursor:pointer}
+.ci b{font-weight:700;font-size:17px}
+.ci em{font-style:normal;color:var(--accent);font-weight:800;white-space:nowrap}
+.ci small{display:block;color:var(--mute);font-size:13px;line-height:1.3}
+.ci.hecho b{text-decoration:line-through;text-decoration-thickness:2px;color:var(--mute)}.ci.hecho em{color:var(--mute)}
+.cedit{all:unset;cursor:pointer;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:var(--mute);flex:none}
+.cedit:hover{background:var(--panel);color:var(--ink)}.cedit:focus-visible{outline:3px solid var(--accent)}
+details.carro{margin-top:28px;background:var(--panel);border-radius:16px;padding:4px 14px 14px}
+details.carro .ci{border-color:var(--line)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script>
 /* Si al arrancar falla una versión antigua guardada en el móvil, la app se repara sola sin tocar tus recetas. */
 (function(){var boot=true;addEventListener('load',function(){setTimeout(function(){boot=false},0)});
-addEventListener('error',function(e){if(!boot||!e.filename||!/\/(app|config)\.js/.test(e.filename))return;boot=false;
+addEventListener('error',function(e){if(!boot||!e.filename||!/\/(app|config|menu|compra)\.js/.test(e.filename))return;boot=false;
   var b=document.getElementById('banner'),say=function(t){if(b){b.textContent=t;b.hidden=false}};
   try{if(sessionStorage.getItem('namnam-fix')){say('No he podido abrir Ñam Ñam. Cierra la app del todo y vuelve a abrirla: tus recetas siguen guardadas.');return}sessionStorage.setItem('namnam-fix','1')}catch(x){}
   say('Actualizando Ñam Ñam…');
@@ -328,6 +403,13 @@ addEventListener('error',function(e){if(!boot||!e.filename||!/\/(app|config)\.js
 <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></symbol>
 <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5.5v13M16 5.5v13"/></symbol>
 <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4.5h10.5A2.5 2.5 0 0 1 18 7v13H7.5A2.5 2.5 0 0 1 5 17.5z"/><path d="M5 17.5A2.5 2.5 0 0 1 7.5 15H18M9 8.5h5"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M8 13.5h2M14 13.5h2M8 16.5h2"/></symbol>
+<symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4.5h2.5l2.2 10.5h10.1L20 8H6.6"/><circle cx="9.5" cy="19" r="1.4"/><circle cx="16.5" cy="19" r="1.4"/></symbol>
+<symbol id="i-dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r=".9" fill="currentColor"/><circle cx="15" cy="15" r=".9" fill="currentColor"/><circle cx="15" cy="9" r=".9" fill="currentColor"/><circle cx="9" cy="15" r=".9" fill="currentColor"/><circle cx="12" cy="12" r=".9" fill="currentColor"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18" cy="12" r="1.3" fill="currentColor"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M10 4h4M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></symbol>
+<symbol id="i-store" viewBox="0 0 24 24"><path d="M4 9.5 5.5 4.5h13L20 9.5M4 9.5h16M4 9.5c0 1.5 1.2 2.5 2.7 2.5S9.3 11 9.3 9.5c0 1.5 1.2 2.5 2.7 2.5s2.7-1 2.7-2.5c0 1.5 1.2 2.5 2.6 2.5S20 11 20 9.5M5.5 12v8h13v-8M10 20v-4.5h4V20"/></symbol>
 <symbol id="i-dish" viewBox="0 0 48 48"><ellipse cx="24" cy="27" rx="15" ry="15"/><ellipse cx="24" cy="27" rx="9.5" ry="9.5"/><path d="M5 9v9a3 3 0 0 0 3 3v19M8 9v8M11 9v9a3 3 0 0 1-3 3"/><path d="M43 9c-3 0-4.5 4-4.5 9.5 0 2.2 1.2 3.5 3 3.5h1.5v18"/></symbol>
 </svg>
 
@@ -346,6 +428,11 @@ addEventListener('error',function(e){if(!boot||!e.filename||!/\/(app|config)\.js
 <p class="banner" id="banner" role="status" hidden></p>
 <div class="banner inst" id="inst" hidden><span>Instala Ñam Ñam para abrirla como una app, también sin conexión.</span><span class="sp"></span><button type="button" class="btn sm pri" id="instgo">Instalar</button><button type="button" class="link" id="instno">Ahora no</button></div>
 
+<nav class="bnav" id="bnav" aria-label="Secciones">
+  <a href="#recetas" data-tab="recetas" aria-current="page"><svg class="ic"><use href="#i-book"/></svg>Recetas</a>
+  <a href="#menu" data-tab="menu"><svg class="ic"><use href="#i-cal"/></svg>Menú</a>
+  <a href="#compra" data-tab="compra"><svg class="ic"><use href="#i-cart"/></svg>Compra</a>
+</nav>
 <main>
   <section class="view" id="v-recetas" aria-label="Recetario">
     <div class="tools" id="tools">
@@ -360,6 +447,8 @@ addEventListener('error',function(e){if(!boot||!e.filename||!/\/(app|config)\.js
     <p class="count" id="count" aria-live="polite"></p>
     <div id="list"></div>
   </section>
+  <section class="view" id="v-menu" aria-label="Menú semanal" hidden><div id="menuv"></div></section>
+  <section class="view" id="v-compra" aria-label="Lista de la compra" hidden><div id="comprav"></div></section>
 </main>
 
 <button class="fab" id="fab" type="button" aria-label="Añadir receta"><svg class="ic"><use href="#i-plus"/></svg><span>Añadir receta</span></button>
@@ -405,7 +494,9 @@ addEventListener('error',function(e){if(!boot||!e.filename||!/\/(app|config)\.js
 </div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="config.js?v=0.1.2"></script>
-<script src="app.js?v=0.1.2"></script>
+<script src="config.js?v=0.2.0"></script>
+<script src="app.js?v=0.2.0"></script>
+<script src="menu.js?v=0.2.0"></script>
+<script src="compra.js?v=0.2.0"></script>
 </body>
 </html>
